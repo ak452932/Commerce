@@ -10,6 +10,6 @@ const jobSchema = new mongoose.Schema({
   industry: String,
   type: String,
   description: String
-});
+},{ timestamps: true });
 
 module.exports = mongoose.model('Job', jobSchema);

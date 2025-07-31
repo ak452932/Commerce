@@ -19,11 +19,11 @@ exports.fetchJobs = async (req, res) => {
       const { data } = await axios.get(url);
 
       if (!data.jobs || !Array.isArray(data.jobs)) {
-        console.warn(`⛔ Invalid response from: ${url}`);
+        console.warn(` Invalid response from: ${url}`);
         continue;
       }
 
-      console.log(`📡 Fetched ${data.jobs.length} jobs from ${url}`);
+      console.log(`Fetched ${data.jobs.length} jobs from ${url}`);
 
       // Filter full-time jobs (handles string or array values)
       const fullTimeJobs = data.jobs.filter(item => {
@@ -31,7 +31,7 @@ exports.fetchJobs = async (req, res) => {
         return types.some(type => typeof type === 'string' && type.toLowerCase().includes('full'));
       });
 
-      console.log(`🔍 Found ${fullTimeJobs.length} full-time jobs`);
+      console.log(`Found ${fullTimeJobs.length} full-time jobs`);
 
       for (const item of fullTimeJobs) {
         const job = {
@@ -59,16 +59,16 @@ exports.fetchJobs = async (req, res) => {
         );
 
         if (result.upsertedCount > 0) {
-          console.log('✅ Inserted:', job.title);
+          console.log(' Inserted:', job.title);
           totalAdded++;
         } else {
-          console.log('🔁 Duplicate skipped:', job.link);
+          console.log(' Duplicate skipped:', job.link);
         }
       }
 
       await new Promise(resolve => setTimeout(resolve, 500)); // throttle API calls
     } catch (err) {
-      console.error(`❌ Error fetching from ${url}:`, err.message);
+      console.error(` Error fetching from ${url}:`, err.message);
     }
   }
 
@@ -82,7 +82,7 @@ exports.getJobs = async (req, res) => {
     const jobs = await Job.find(); // Make sure Job model is imported
     res.json(jobs);
   } catch (err) {
-    console.error('❌ Error fetching jobs:', err);
+    console.error(' Error fetching jobs:', err);
     res.status(500).json({ error: 'Server error' });
   }
 }

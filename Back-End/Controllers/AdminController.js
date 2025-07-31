@@ -1,18 +1,34 @@
 const nodemailer = require("nodemailer");
-const sendgridTransport = require("nodemailer-sendgrid-transport");
+//const sendgridTransport = require("nodemailer-sendgrid-transport");
 const otpGenerator = require("otp-generator");
 const bcrypt = require("bcryptjs");
 const User = require("../models/user");
 const TeamMember = require("../models/Teammember");
+const Product=require('../models/product')
+const jwt=require("jsonwebtoken");
+const { generatejwttoken } = require("../utils/authUtils");
+
+
 
 const otpStore = {};
-const transporter = nodemailer.createTransport(
-  sendgridTransport({
-    auth: {
-      api_key: process.env.SENDGRID_API_KEY // Ensure this is set in your environment variables
-    }
-  })
-);
+
+const transporter = nodemailer.createTransport({
+
+  //   sendgridTransport({
+//     auth: {
+//       api_key: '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'
+//     }
+//   })
+       host: 'smtp.gmail.com',
+  port: 465, // Use 587 for TLS if preferred
+  secure: true, // true for 465, false for 587
+  auth: {
+    user: 'akhileshkumar545232@gmail.com',       // Your Gmail address
+    pass: 'eadk lser qsrl xejw'           // Gmail App Password
+  }
+
+});
+
 // Ensure the transporter is working
 
 // Handle user signup and send OTP
@@ -45,16 +61,19 @@ exports.signupUser = async (req, res) => {
     // If email service is unavailable, fall back gracefully
     try {
       await transporter.sendMail({
-        from: "akhileshkumar887722@gmail.com", // ✅ Use verified domain email
+        from: "akhileshkumar545232@gmail.com", // ✅ Use verified domain email
         to: email,
         subject: "Your OTP Code",
-        html: `<p>Hi ${name},</p><p>Your OTP is <strong>${otp}</strong>. It expires in 5 minutes.</p>`
+        html: `<p>Hi ${name},</p><p>Your OTP is <strong>${otp}</strong>. It expires in 5 minutes.
+        <h3> Best Regards.</h3>
+     <h3>Team Servicehub</h3>
+     </p>`
       });
     } catch (emailErr) {
       console.error("Email sending failed:", emailErr);
       return res.status(500).json({ message: "Failed to send OTP email" });
     }
-
+    console.log(otp)
     res.status(200).json({ message: "OTP sent to your email" });
   } catch (err) {
     console.error("Signup error:", err);
@@ -100,32 +119,56 @@ exports.verifyOtp = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+// exports.loginUser = async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     console.log("Login attempt with:", req.body);
+
+//     if (!email || !password) {
+//       return res.status(400).json({ message: "Email and password are required" });
+//     }
+
+//     const user = await User.findOne({ email });
+//     if (!user) {
+//       return res.status(404).json({ message: "User not found" });
+//     }
+
+//     const isMatch = await bcrypt.compare(password, user.password);
+//     if (!isMatch) {
+//       return res.status(401).json({ message: "Invalid credentials" });
+//     }
+//     //const token = jwt.sign({ userId: user._id }, process.env.SECRET_KEY, {
+//     res.status(200).json({ message: "Login successful", user });
+//   } catch (err) {
+//     console.error("Login error:", err);
+//     res.status(500).json({ message: "Server error" });
+//   }
+// }
+ // using JWT token for login
+ //const { generateToken } = require("../utils/authUtils");
+
 exports.loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    console.log("Login attempt with:", req.body);
-
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
-    }
-
     const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
+    if (!user) return res.status(404).json({ message: "User not found" });
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: "Invalid credentials" });
-    }
+    if (!isMatch) return res.status(401).json({ message: "Invalid credentials" });
 
-    res.status(200).json({ message: "Login successful", user });
+    const token = generatejwttoken(user._id);
+
+    const sanitizedUser = user.toObject();
+delete sanitizedUser.password;
+    res.status(200).json({ message: "Login successful", user: sanitizedUser, token });
   } catch (err) {
     console.error("Login error:", err);
     res.status(500).json({ message: "Server error" });
   }
-}
+};
+
 // Add a new team member
 exports.addTeamMember = async (req, res) => {
   console.log("Adding team member with data:", req.body);
@@ -158,11 +201,15 @@ exports.forgotPassword = async (req, res) => {
     otpStore[email] = { otp, timestamp: Date.now() };
     console.log("Generated OTP:", otp);
     await transporter.sendMail({
-      from: "akhileshkumar887722@gmail.com", // ✅ Use verified domain email
+      from: "akhileshkumar545232@gmail.com", // ✅ Use verified domain email
       to: email,
       subject: "Password Reset OTP",
       html: `<p>Your OTP for password reset is <strong>${otp}</strong>. It
-expires in 5 minutes.</p>`
+expires in 5 minutes.
+     <h3> Best Regards.</h3>
+     <h3>Team Servicehub</h3>
+
+</p>`
     });
     res.status(200).json({ message: "OTP sent to your email" });
   } catch (err) {
@@ -200,3 +247,106 @@ exports.resetPassword = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 }
+
+exports.addProduct = async (req, res) => {
+  const { name, description, price, imageUrl } = req.body;
+  console.log("Adding product with data:", req.body);
+
+  try {
+    const newProduct = new Product({ name, description, price, imageUrl });
+    await newProduct.save();
+    res.status(201).json({ message: "Product added successfully" });
+  } catch (err) {
+    console.error("Add product error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+exports.getProducts = async (req, res) => {
+  try {
+    const products = await Product.find();
+    res.status(200).json(products);
+  } catch (err) {
+    console.error("Get products error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+exports.deleteproduct=async(req,res)=>{
+try {
+    console.log('Received ID:', req.params.id); // 👈 This should show in terminal
+    const { id } = req.params;
+
+    // Optional: check if id is defined
+    if (!id) {
+      return res.status(400).json({ error: 'No ID received in request params.' });
+    }
+
+    await Product.findByIdAndDelete(id);
+    res.json({ success: true, message: 'Product deleted.' });
+  } catch (err) {
+    console.error('Delete error:', err.message);
+    res.status(500).json({ error: 'Deletion failed.' });
+  }
+}
+exports.updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { name, amount, description, imageUrl } = req.body;
+
+    const updated = await Product.findByIdAndUpdate(
+      id,
+      { name, amount, description, imageUrl },
+      { new: true }
+    );
+
+    console.log('i am updated',updated);
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: 'Update failed.' });
+  }
+};
+exports.addbulkProduct = async (req, res) => {
+  try {
+    const { products } = req.body;
+
+    // Validate input
+    if (!Array.isArray(products) || products.length === 0) {
+      return res.status(400).json({ error: 'No products found in request' });
+    }
+
+    const errors = [];
+    const cleanProducts = [];
+
+    for (let i = 0; i < products.length; i++) {
+      const prod = products[i];
+      if (!prod.name || !prod.amount) {
+        errors.push(`Missing name/amount in product at index ${i}`);
+        continue;
+      }
+
+      // Check if product with same name already exists
+      const existing = await Product.findOne({ name: prod.name });
+      if (existing) {
+        errors.push(`Duplicate product name at index ${i}: "${prod.name}"`);
+        continue;
+      }
+
+      cleanProducts.push(prod);
+    }
+
+    if (errors.length) {
+      return res.status(422).json({ errors });
+    }
+
+    // Save only non-duplicates
+    const savedProducts = await Product.insertMany(cleanProducts);
+    console.log('Bulk upload:', savedProducts.length, 'products');
+
+    res.status(200).json({ message: 'Bulk products added successfully' });
+
+  } catch (err) {
+    console.error('Bulk add error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+};

@@ -4,8 +4,17 @@ const studentRoutes = require('./routes/User');
 const nodemailer=require('nodemailer');
 const bodyParser = require('body-parser');
 const app = express();
+//const cors = require('cors');
+
+const http = require('http');
+const { Server } = require('socket.io');
 const cors = require('cors');
-const jobRoutes = require('./routes/jobroutes');
+
+//const chatRoutes = require('../routes/chatRoutes');
+const initSocket = require('./sockets/chatSocket');
+
+
+//const jobRoutes = require('./routes/jobroutes');
 
 const cron=require('node-cron');
 const {fetchJobs }= require('./Controllers/jobController');
@@ -41,6 +50,14 @@ app.use('/', studentRoutes);
 //const scheduler = require('node-cron');
 
 
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: '*' } });
+
+initSocket(io);
+
+
+
+
+server.listen(PORT, () => {
+  console.log(`Server with Socket.IO is running on http://localhost:${PORT}`);
 });

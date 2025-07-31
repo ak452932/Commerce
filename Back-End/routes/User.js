@@ -20,5 +20,19 @@ router.get('/fetch', jobController.fetchJobs);   // Fetch & update jobs
 router.get("/job", jobController.getJobs); // Get all jobs
 //router.get('/all', jobController.getAllJobs); 
 
+// add product
+router.post("/add-product", controller.addProduct);
+
+// add bulk product using csv file
+router.post("/add-products-bulk", controller.addbulkProduct);
+
+router.get("/products", controller.getProducts);
+
+/// Delete a product by ID
+router.delete("/:id", controller.deleteproduct);
+router.put("/:id", controller.updateProduct);
+//router.put("/:id", controller.updateProduct);
+
+//router.put("/:id",controller.updateUser); // ✅ not undefined
 
 module.exports = router;
