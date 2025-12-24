@@ -2,37 +2,47 @@ const express = require("express");
 const router = express.Router();
 const controller = require("../Controllers/AdminController");
 const jobController = require("../Controllers/jobController");
+const verifyToken = require("../middleware/verifyToken"); // 👈 Import middleware
 
-
+// Public routes
 router.post("/signup", controller.signupUser);
 router.post("/verify-otp", controller.verifyOtp);
 router.post("/login", controller.loginUser);
-
-// Team Member Routes
-router.post("/add-team-member", controller.addTeamMember);
-router.get("/team-members", controller.getTeamMembers);
 router.post("/forgot-password", controller.forgotPassword);
 router.post("/reset-password", controller.resetPassword);
+router.get("/getuser", verifyToken, controller.getUser); // Protected route example
 
 
-router.get('/fetch', jobController.fetchJobs);   // Fetch & update jobs
+// Protected routes
+router.post("/add-team-member", verifyToken, controller.addTeamMember);
+router.get("/team-members", controller.getTeamMembers);
 
-router.get("/job", jobController.getJobs); // Get all jobs
-//router.get('/all', jobController.getAllJobs); 
+router.get('/fetch',  jobController.fetchJobs);
+router.get("/job", jobController.getJobs);
 
-// add product
-router.post("/add-product", controller.addProduct);
+router.post("/add-product", verifyToken, controller.addProduct);
+router.post("/add-products-bulk", verifyToken, controller.addbulkProduct);
+router.get("/products",controller.getProducts);
 
-// add bulk product using csv file
-router.post("/add-products-bulk", controller.addbulkProduct);
+router.delete("/:id", verifyToken, controller.deleteproduct);
+router.put("/:id", verifyToken, controller.updateProduct);
 
-router.get("/products", controller.getProducts);
 
-/// Delete a product by ID
-router.delete("/:id", controller.deleteproduct);
-router.put("/:id", controller.updateProduct);
-//router.put("/:id", controller.updateProduct);
 
-//router.put("/:id",controller.updateUser); // ✅ not undefined
+
+
+
+// Admin Dashboard.
+
+router.get('/admin/users',controller.getAllUsers);
+//router.put('/users/:id', verifyToken,constroller.updateUserRole);
+router.delete('/users/:id', verifyToken, controller.deleteUser);
+router.post('/admin/addusers', verifyToken, controller.createUserByAdmin);
+
+
+// Add Ticket
+
+router.post("/request-ticket",controller.addticket);
+
 
 module.exports = router;

@@ -22,10 +22,10 @@ exports.generateReply = async (input) => {
 
     return response.output_text;
   } catch (error) {
-    console.error('❌ OpenAI SDK Error:', error.response?.data || error.message);
+    console.error(' OpenAI SDK Error:', error.response?.data || error.message);
 
     if (error.response?.status === 429) {
-      return "⚠️ Too many requests right now. Please try again shortly!";
+      return " Too many requests right now. Please try again shortly!";
     }
 
     if (error.response?.data?.error?.code === 'insufficient_quota') {
