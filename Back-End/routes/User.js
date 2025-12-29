@@ -40,6 +40,10 @@ router.delete('/users/:id', verifyToken, controller.deleteUser);
 router.post('/admin/addusers', verifyToken, controller.createUserByAdmin);
 
 
+//Pagination and Search
+router.get('/products-paginated',controller.getProductsPaginated);
+
+
 // Add Ticket
 
 router.post("/request-ticket",controller.addticket);

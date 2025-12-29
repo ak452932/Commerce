@@ -16,37 +16,16 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 
 const otpStore = {};
-
-//const DefaultEmail="akhilesh.kumar@unipartsgroup.com";
-
 const transporter = nodemailer.createTransport({
-
-  //   sendgridTransport({
-//     auth: {
-//       api_key: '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'
-//     }
-//   })
-       host: 'smtp.gmail.com',
-  port: 465, // Use 587 for TLS if preferred
+       host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT, // Use 587 for TLS if preferred
   secure: true, // true for 465, false for 587
   auth: {
-    user: 'akhileshkumar545232@gmail.com',       // Your Gmail address
-    pass: 'eadk lser qsrl xejw'           // Gmail App Password
+          user: process.env.SMTP_EMAIL,
+          pass: process.env.SMTP_PASSWORD,        // Gmail App Password
   }
 
 });
-
-// Ensure the transporter is working
-
-// Battery reminder
-
-
-
-
-
-
-
-// Handle user signup and send OTP
 exports.signupUser = async (req, res) => {
   console.log("Received signup request:", req.body);
   try {
@@ -71,20 +50,15 @@ exports.signupUser = async (req, res) => {
       specialChars: false
     });
     
-//     const otp = Math.floor(100000 + Math.random() * 900000);
-// console.log(otp); // e.g., 738291
-
     otpStore[email] = { otp, name, password,role, timestamp: Date.now() };
-
-    // If email service is unavailable, fall back gracefully
     try {
       await transporter.sendMail({
-        from: "akhileshkumar545232@gmail.com", // ✅ Use verified domain email
+        from: "akhileshkumar545232@gmail.com", 
         to: email,
         subject: "Your OTP Code",
         html: `<p>Hi ${name},</p><p>Your OTP is <strong>${otp}</strong>. It expires in 5 minutes.
-        <h3> Best Regards.</h3>
-     <h3>Team Servicehub</h3>
+         <h3> Best Regards.</h3>
+          <h3>Team Servicehub</h3>
      </p>`
       });
     } catch (emailErr) {
@@ -460,24 +434,31 @@ exports.addticket=async(req,res)=>{
   
 }
 
-// exports.getAdjustmentOrders=async(req,res)=>{
-//   try {
-//     const response = await axios.get(
-//       'https://mingle-ionapi.eu1.inforcloudsuite.com/N3UU2SQMPN6AHMKY_TST/LN/c4ws/services/AdjustmentOrder_Uni',
-//       {
-//         headers: {
-//           'Content-Type': 'application/xml',
-//           'Authorization': `Bearer eyJraWQiOiJrZzpjZDU0MzcxOC04ZWJlLTQ1NWItOTdhMy05MWJhYmI0MTk3ODYiLCJhbGciOiJSUzI1NiJ9.eyJUZW5hbnQiOiJOM1VVMlNRTVBONkFITUtZX1RTVCIsIklkZW50aXR5MiI6IjM1MjRkYTYxLWI1MGEtNDNhNi04YTM1LWM3MzEyMjY0MzY1ZCIsIlNTT1Nlc3Npb25JRCI6Ik4zVVUyU1FNUE42QUhNS1lfVFNUfjA1MTRkMjc1LTRlN2EtNDA2NS1hMGJhLTMyM2FlNmRmNmE5YyIsIklGU0F1dGhlbnRpY2F0aW9uTW9kZSI6IkNMT1VEX0lERU5USVRJRVMiLCJFbmZvcmNlU2NvcGVzRm9yQ2xpZW50IjoiMCIsImdyYW50X2lkIjoiNmVmY2I2ODQtZThkMC00MmRmLWFkYzYtYzhhY2Q3MWE3ZjRmIiwiSW5mb3JTVFNJc3N1ZWRUeXBlIjoiQVMiLCJjbGllbnRfaWQiOiJpbmZvcn5xZHhTSHltcU5YTnpxZktTV0RvSHNpU1RfeGhNUENHNnEwa0VjMlR3a2ZNX09JREMiLCJqdGkiOiI2OWE4N2QyOS1jMzRhLTQ3MDktOTVjMi1mYTAzMDA4NmQwMWQiLCJpYXQiOjE3NjU3OTQyOTksIm5iZiI6MTc2NTc5NDI5OSwiZXhwIjoxNzY1ODAxNDk5LCJpc3MiOiJodHRwczovL21pbmdsZS1zc28uZXUxLmluZm9yY2xvdWRzdWl0ZS5jb206NDQzIiwiYXVkIjoiaHR0cHM6Ly9taW5nbGUtaW9uYXBpLmV1MS5pbmZvcmNsb3Vkc3VpdGUuY29tIn0.SqkK6lktfPG3WkUwYB9I22_nVDlfnXH7Yg0AVc-kOve17WK4xnwPmgVq6B4KOs66gDMhLeLxZHo0imI25NDSvNDTy-MEI-fU0OHzKJE9Lts5r53PqUv_jYUWlBO7KttUQ0WaMpMBylKfmLQhc-npqliGn4zJ2DGc2Y4oN0sRUbtMRydH0S6Skk2wLkSMBjvkwa1z4t8feAr_-5lsbCdt88SU2JepJP1bM1QWjGahrvIYlk50DcCziJF4Ogb09mU1ehngLS4L6Z0ivOMksNfEaUAvStBNw8mMkWF2XHOJ_FTDIJjI35MPBnrWpo6QWimbZr6KtFL748c6vjetuO0Few` // store token securely
-//         }
-//       }
-//     );
-//     console.log("this xms",response.data);
-//     res.send(response.data); // forward XML back to frontend
-//   } catch (err) {
-//     console.error(err.response?.data || err.message);
-//     res.status(500).send('Error fetching XML');
-//   }
-// };
+exports.getProductsPaginated=async(req,res)=>{
+   const { search = "", page = 1, limit = 8 } = req.query; // ✅ default 8
+
+  const query = search
+    ? { name: { $regex: search, $options: "i" } }
+    : {};
+
+  const skip = (page - 1) * limit;
+
+  const products = await Product.find(query)
+    .skip(skip)
+    .limit(parseInt(limit));
+
+  const total = await Product.countDocuments(query);
+
+  res.json({
+    products,
+    totalPages: Math.ceil(total / limit),
+    currentPage: parseInt(page),
+  });
+
+
+}
+
+
 
 
 
